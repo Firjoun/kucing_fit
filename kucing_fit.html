@@ -1,0 +1,1870 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Kucing Fit</title>
+  <style>
+    :root {
+      --bg: #fdf6ec;
+      --bg-dot: rgba(179, 125, 72, 0.14);
+      --surface: #fffbf4;
+      --surface-2: #f5ebdc;
+      --box-frame: #d9a773;
+      --box-lip: #b37d48;
+      --box-floor: #7a5333;
+      --box-grid: #6b472b;
+      --accent: #e07a5f;
+      --accent-dark: #c46046;
+      --sage: #6d9f71;
+      --gold: #f4b942;
+      --coral: #e76f61;
+      --ink: #452e1e;
+      --muted: #7c624f;
+      --stroke: #452e1e;
+      --border: rgba(69, 46, 30, 0.14);
+      --shadow: 0 6px 18px rgba(69, 46, 30, 0.12);
+    }
+
+    body.dark {
+      --bg: #1e1a2b;
+      --bg-dot: rgba(244, 185, 66, 0.08);
+      --surface: #2a243b;
+      --surface-2: #352d4b;
+      --box-frame: #4c3b59;
+      --box-lip: #362842;
+      --box-floor: #2c233a;
+      --box-grid: #3b2f4d;
+      --accent: #e6866a;
+      --accent-dark: #c9684e;
+      --sage: #7ab37e;
+      --gold: #f7c552;
+      --ink: #f6efe6;
+      --muted: #b5a7c2;
+      --stroke: #1a1423;
+      --border: rgba(255, 255, 255, 0.12);
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--bg-dot) 1.2px, transparent 1.2px);
+      background-size: 16px 16px;
+      color: var(--ink);
+      font-family: ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      touch-action: manipulation;
+    }
+
+    .app {
+      position: relative;
+      width: 100%;
+      max-width: 460px;
+      height: 100dvh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      padding: env(safe-area-inset-top) 10px env(safe-area-inset-bottom);
+      overflow: hidden;
+    }
+
+    /* Header */
+    .header {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 2px 6px;
+    }
+
+    .hdr-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .lvl-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 6px 11px;
+      color: var(--ink);
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+      min-width: 0;
+    }
+
+    .lvl-btn:active { transform: scale(0.96); }
+
+    .lvl-badge {
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .lvl-meta {
+      min-width: 0;
+      text-align: left;
+    }
+
+    .lvl-name {
+      font-size: 13.5px;
+      font-weight: 800;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 155px;
+    }
+
+    .lvl-chapter {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hdr-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+      font-size: 16px;
+    }
+
+    .icon-btn:active { transform: scale(0.92); }
+    .icon-btn.off { opacity: 0.48; }
+
+    /* One-line Lv 1 Hint Banner */
+    .tip-bar {
+      flex-shrink: 0;
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink);
+      background: rgba(244, 185, 66, 0.24);
+      border: 1px solid rgba(244, 185, 66, 0.55);
+      border-radius: 999px;
+      padding: 4px 10px;
+      margin: 0 auto 4px;
+      display: inline-block;
+    }
+
+    .tip-bar.hidden { display: none; }
+
+    /* Board Stage */
+    .board-stage {
+      flex: 1;
+      min-height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 4px 0;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .board-box {
+      position: relative;
+      background: var(--box-frame);
+      border-radius: 20px;
+      padding: 10px;
+      border: 3px solid var(--box-lip);
+      box-shadow:
+        0 7px 0 var(--box-lip),
+        0 14px 26px rgba(69, 46, 30, 0.18),
+        inset 0 2px 0 rgba(255, 255, 255, 0.28);
+      touch-action: none;
+    }
+
+    .board-grid {
+      position: relative;
+      display: grid;
+      touch-action: none;
+    }
+
+    .cell {
+      position: relative;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+    }
+
+    .cell.playable {
+      background: var(--box-floor);
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.28);
+      border: 1px solid var(--box-grid);
+    }
+
+    .cell.void {
+      background: transparent;
+      border: none;
+      pointer-events: none;
+    }
+
+    .cell.obstacle {
+      background: var(--box-floor);
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.28);
+      border: 1px solid var(--box-grid);
+    }
+
+    .cell.ghost-ok::after {
+      content: "";
+      position: absolute;
+      inset: 2px;
+      border-radius: 8px;
+      background: rgba(109, 159, 113, 0.45);
+      border: 2px solid #9ae09e;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .cell.ghost-bad::after {
+      content: "";
+      position: absolute;
+      inset: 2px;
+      border-radius: 8px;
+      background: rgba(231, 111, 97, 0.42);
+      border: 2px dashed #ffb3a8;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .cell.hint-cell::after {
+      content: "";
+      position: absolute;
+      inset: 2px;
+      border-radius: 8px;
+      background: rgba(244, 185, 66, 0.35);
+      border: 2.5px dashed var(--gold);
+      z-index: 2;
+      animation: hintPulse 0.6s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+
+    @keyframes hintPulse {
+      from { opacity: 0.45; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .placed-cat {
+      position: absolute;
+      z-index: 5;
+      cursor: grab;
+      touch-action: none;
+      transition: transform 0.16s cubic-bezier(0.3, 1.4, 0.5, 1), filter 0.15s ease;
+    }
+
+    .placed-cat.selected {
+      z-index: 8;
+      filter: drop-shadow(0 0 8px rgba(244, 185, 66, 0.95));
+      transform: scale(1.03);
+    }
+
+    .placed-cat.bounce-in {
+      animation: catSquash 0.28s cubic-bezier(0.3, 1.5, 0.5, 1);
+    }
+
+    @keyframes catSquash {
+      0% { transform: scale(1.16, 0.84); }
+      55% { transform: scale(0.95, 1.06); }
+      100% { transform: scale(1, 1); }
+    }
+
+    .placed-cat.win-wave {
+      animation: winWave 0.65s ease-in-out infinite alternate;
+    }
+
+    @keyframes winWave {
+      from { transform: translateY(0) scale(1); }
+      to { transform: translateY(-6px) scale(1.04); }
+    }
+
+    /* Action Bar */
+    .action-bar {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 6px 0;
+    }
+
+    .act-btn {
+      min-height: 40px;
+      border-radius: 13px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(69, 46, 30, 0.1);
+      touch-action: manipulation;
+    }
+
+    .act-btn:active { transform: translateY(1px); }
+    .act-btn:disabled { opacity: 0.42; cursor: default; }
+    .act-btn.primary { background: var(--accent); color: #fff; border-color: var(--accent-dark); }
+    .act-btn.hint { background: rgba(244, 185, 66, 0.22); border-color: var(--gold); }
+
+    /* Tray */
+    .tray-wrap {
+      flex-shrink: 0;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 8px;
+      min-height: 112px;
+      max-height: 31dvh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      justify-content: center;
+      gap: 6px;
+      touch-action: pan-y;
+    }
+
+    .tray-empty {
+      align-self: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 12px;
+      text-align: center;
+    }
+
+    .tray-piece {
+      background: var(--surface);
+      border: 2px solid transparent;
+      border-radius: 12px;
+      padding: 4px;
+      display: grid;
+      place-items: center;
+      cursor: grab;
+      touch-action: none;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+      transition: transform 0.16s cubic-bezier(0.3, 1.5, 0.5, 1), border-color 0.15s ease;
+    }
+
+    .tray-piece.selected {
+      border-color: var(--gold);
+      background: rgba(244, 185, 66, 0.16);
+      transform: scale(1.06);
+    }
+
+    .tray-piece.spin-pop {
+      animation: spinPop 0.2s cubic-bezier(0.3, 1.5, 0.5, 1);
+    }
+
+    @keyframes spinPop {
+      0% { transform: scale(0.84) rotate(-18deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    /* Drag Ghost */
+    .drag-ghost {
+      position: fixed;
+      z-index: 200;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.28));
+    }
+
+    /* Particle Burst */
+    .particle {
+      position: fixed;
+      z-index: 180;
+      pointer-events: none;
+      font-size: 18px;
+      animation: partFly 0.75s ease-out forwards;
+    }
+
+    @keyframes partFly {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.8); }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.25); }
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: calc(56px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: var(--ink);
+      color: var(--bg);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      z-index: 220;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: calc(100vw - 24px);
+      text-align: center;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Modals */
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 250;
+      background: rgba(20, 16, 26, 0.56);
+      backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-bg.show { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      max-height: 86dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 24px;
+      padding: 18px 14px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+      animation: modalIn 0.22s cubic-bezier(0.25, 1.35, 0.45, 1);
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .modal-title { font-size: 18px; font-weight: 800; }
+
+    .chapter-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin: 12px 0 6px;
+    }
+
+    .level-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .lvl-tile {
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      padding: 8px 6px;
+      color: var(--ink);
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      min-height: 62px;
+      justify-content: center;
+    }
+
+    .lvl-tile.current {
+      border-color: var(--accent);
+      background: rgba(224, 122, 95, 0.14);
+    }
+
+    .lvl-tile.locked {
+      opacity: 0.48;
+      cursor: default;
+    }
+
+    .lvl-tile-num { font-size: 14px; font-weight: 800; }
+    .lvl-tile-name { font-size: 9.5px; color: var(--muted); font-weight: 700; text-align: center; line-height: 1.15; }
+    .lvl-tile-stars { font-size: 11px; color: var(--gold); letter-spacing: 1px; }
+
+    .rand-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .rand-btn {
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 8px;
+      color: var(--ink);
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .rand-btn small {
+      display: block;
+      font-size: 10.5px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .modal-btn {
+      min-height: 44px;
+      border-radius: 13px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 8px 14px;
+    }
+
+    .modal-btn.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent-dark);
+    }
+
+    body.dark .cat-eye-glow {
+      fill: #f7e16d !important;
+      filter: drop-shadow(0 0 3px rgba(247, 225, 109, 0.9));
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="hdr-left">
+        <button class="lvl-btn" id="openLevelsBtn" type="button" aria-label="Pilih Level">
+          <span class="lvl-badge" id="hdrLvlNum">Lv 1</span>
+          <span class="lvl-meta">
+            <span class="lvl-name" id="hdrLvlName">Kardus Mungil</span>
+            <span class="lvl-chapter" id="hdrChapter">Bab 1: Kardus Kecil</span>
+          </span>
+        </button>
+      </div>
+      <div class="hdr-actions">
+        <button class="icon-btn" id="soundBtn" type="button" aria-label="Suara">
+          <svg id="spkOn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+          </svg>
+          <svg id="spkOff" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="display:none;">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="22" y1="9" x2="16" y2="15"></line>
+            <line x1="16" y1="9" x2="22" y2="15"></line>
+          </svg>
+        </button>
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="Mode Malam">🌙</button>
+      </div>
+    </header>
+
+    <!-- One-line tip only on Level 1 -->
+    <div style="text-align:center;">
+      <div class="tip-bar" id="tipBar">Seret kucing ke kotak • Ketuk untuk putar</div>
+    </div>
+
+    <!-- Board Stage -->
+    <main class="board-stage" id="boardStage">
+      <div class="board-box" id="boardBox">
+        <div class="board-grid" id="boardGrid"></div>
+      </div>
+    </main>
+
+    <!-- Action Bar -->
+    <div class="action-bar">
+      <button class="act-btn primary" id="rotateBtn" type="button">Putar ↻</button>
+      <button class="act-btn" id="liftBtn" type="button">Angkat ↓</button>
+      <button class="act-btn" id="resetBtn" type="button">Ulang ↺</button>
+      <button class="act-btn hint" id="hintBtn" type="button">Petunjuk 💡</button>
+    </div>
+
+    <!-- Tray -->
+    <section class="tray-wrap" id="trayWrap" aria-label="Keranjang Kucing"></section>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status"></div>
+
+  <!-- Level Picker Modal -->
+  <div class="modal-bg" id="levelsModal">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title">Pilih Level &amp; Mode</div>
+          <div style="font-size:11.5px; color:var(--muted); font-weight:700;" id="progressSummary">0 / 30 selesai</div>
+        </div>
+        <button class="icon-btn" id="closeLevelsBtn" type="button" aria-label="Tutup">✕</button>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-bottom:10px;">
+        <button class="modal-btn primary" id="tabCuratedBtn" type="button" style="flex:1; min-height:38px;">30 Level</button>
+        <button class="modal-btn" id="tabRandomBtn" type="button" style="flex:1; min-height:38px;">Mode Acak</button>
+      </div>
+
+      <div id="curatedPane">
+        <div id="chaptersContainer"></div>
+        <button class="modal-btn" id="unlockAllBtn" type="button" style="width:100%; margin-top:14px; font-size:12px;">
+          🔓 Buka Semua Level
+        </button>
+      </div>
+
+      <div id="randomPane" style="display:none;">
+        <p style="font-size:12.5px; color:var(--muted); margin-bottom:8px;">
+          Papan dibuat otomatis setiap kali dimainkan dan dijamin 100% bisa diselesaikan!
+        </p>
+        <div class="rand-grid">
+          <button class="rand-btn" type="button" data-rand="4,4,2,4,0">Santai 4×4<small>Kucing 2–4 sel</small></button>
+          <button class="rand-btn" type="button" data-rand="5,5,3,5,1">Lumayan 5×5<small>1 rintangan</small></button>
+          <button class="rand-btn" type="button" data-rand="6,6,3,5,2">Susah 6×6<small>2 rintangan</small></button>
+          <button class="rand-btn" type="button" data-rand="7,6,3,5,3">Ekstrem 7×6<small>3 rintangan</small></button>
+        </div>
+        <div style="text-align:center; font-size:12px; font-weight:800; color:var(--sage); margin-top:12px;" id="randWinsLabel">
+          Menang Mode Acak: 0 kali
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Win Modal -->
+  <div class="modal-bg" id="winModal">
+    <div class="modal" style="text-align:center;">
+      <div style="font-size:12px; font-weight:800; color:var(--sage); text-transform:uppercase; letter-spacing:0.5px;">Kardus Penuh!</div>
+      <div style="font-size:22px; font-weight:800; margin-top:2px;" id="winTitle">Meong! Hebat!</div>
+      <div style="font-size:34px; color:var(--gold); letter-spacing:4px; margin:6px 0;" id="winStars">★★★</div>
+      <div style="font-size:13px; color:var(--muted); margin-bottom:14px;" id="winStats">3 kucing • 4 langkah</div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button class="modal-btn primary" id="winNextBtn" type="button">Level Berikutnya →</button>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button class="modal-btn" id="winReplayBtn" type="button">Ulang</button>
+          <button class="modal-btn" id="winPickBtn" type="button">Pilih Level</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ========================
+         12 HIGH-CONTRAST CAT COATS
+         ======================== */
+      const COATS = [
+        { name: 'Oren', base: '#f29f58', mark: '#c96f28', earIn: '#f7c5a8', belly: '#fde7ce', eye: '#3b2416', nose: '#e87a82', tailTip: '#fde7ce', pattern: 'tabby' },
+        { name: 'Abu', base: '#8d99ae', mark: '#5c677d', earIn: '#e6b8bf', belly: '#d8e0eb', eye: '#242933', nose: '#e68c9a', tailTip: '#d8e0eb', pattern: 'tabby' },
+        { name: 'Tuxedo', base: '#2f3242', mark: '#1c1e29', earIn: '#e5a4b0', belly: '#f7f4ee', eye: '#f4c842', nose: '#e88b98', tailTip: '#f7f4ee', pattern: 'tux' },
+        { name: 'Belang Tiga', base: '#fff1de', mark: '#e78742', mark2: '#5b4032', earIn: '#f3b7c0', belly: '#ffffff', eye: '#3b281c', nose: '#ea8592', tailTip: '#5b4032', pattern: 'calico' },
+        { name: 'Siam', base: '#f2e2c9', mark: '#6e4e3d', earIn: '#8c6550', belly: '#fcf5eb', eye: '#4a9cd9', nose: '#6e4e3d', tailTip: '#6e4e3d', pattern: 'siam' },
+        { name: 'Cimol', base: '#fcfaf7', mark: '#f3a6b6', earIn: '#f7b9c6', belly: '#ffffff', eye: '#3d2c28', nose: '#f090a6', tailTip: '#f3a6b6', pattern: 'solid' },
+        { name: 'Arang', base: '#24242f', mark: '#14141c', earIn: '#4e485c', belly: '#363647', eye: '#8be06c', nose: '#967c8c', tailTip: '#363647', pattern: 'dark' },
+        { name: 'Kopi Susu', base: '#c7926b', mark: '#8c5c3c', earIn: '#e8b9a5', belly: '#f2dfd0', eye: '#3b2416', nose: '#7a4b32', tailTip: '#f2dfd0', pattern: 'tabby' },
+        { name: 'Madu', base: '#f5c16c', mark: '#c98838', earIn: '#fae0b4', belly: '#fff5e0', eye: '#4a3118', nose: '#e8848c', tailTip: '#c98838', pattern: 'spots' },
+        { name: 'Perak', base: '#cbd5e1', mark: '#64748b', earIn: '#e8c5cb', belly: '#f1f5f9', eye: '#334155', nose: '#d98a98', tailTip: '#64748b', pattern: 'tabby' },
+        { name: 'Coklat', base: '#8f5c41', mark: '#5c3826', earIn: '#d99e8e', belly: '#ebd5c3', eye: '#f4c842', nose: '#5c3826', tailTip: '#ebd5c3', pattern: 'belly' },
+        { name: 'Persik', base: '#f4a698', mark: '#d47466', earIn: '#fbd0c7', belly: '#fde8e4', eye: '#452b26', nose: '#d46672', tailTip: '#fde8e4', pattern: 'tabby' }
+      ];
+
+      /* ========================
+         30 CURATED LEVELS (5 CHAPTERS x 6)
+         ======================== */
+      const CHAPTERS = [
+        'Bab 1: Kardus Kecil (Santai)',
+        'Bab 2: Sudut Kamar (Lumayan)',
+        'Bab 3: Pohon Kucing (Mikir)',
+        'Bab 4: Kafe Kucing (Susah)',
+        'Bab 5: Master Kucing (Ekstrem)'
+      ];
+
+      const LEVELS = [
+        // Bab 1
+        { ch: 0, name: 'Kardus Mungil', map: ['AAB','ACB','CCB'] },
+        { ch: 0, name: 'Pojok Tidur', map: ['AAB','CCB','CDD'] },
+        { ch: 0, name: 'Mulai Putar!', map: ['AAAB','ACBB','CCDD'] },
+        { ch: 0, name: 'Ada Bantal', map: ['AABB','A#CB','DDCC'] },
+        { ch: 0, name: 'Empat Sekawan', map: ['AABB','ACBB','ACDD','CCDD'] },
+        { ch: 0, name: 'Bantal Bulat', map: ['.AA.','BACC','BDDC','.EE.'] },
+        // Bab 2
+        { ch: 1, name: 'Tangga Mini', map: ['AA..','ABBC','DBBC','DDCC'] },
+        { ch: 1, name: 'Kuartet Kucing T', map: ['AAAB','CABB','CCDB','CDDD'] },
+        { ch: 1, name: 'Bantalan Empuk', map: ['.AAB.','CCABB','CDDEE','.DDE.'] },
+        { ch: 1, name: 'Pita & Benang', map: ['AA.BB','AC#DB','ECDDD','EEFF.'] },
+        { ch: 1, name: 'Bingkai Donat', map: ['AABB','A..C','D..C','DEEC','DDFF'] },
+        { ch: 1, name: 'Kucing Panjang', map: ['AABBB','ACCBD','ACCDD','EEEDD'] },
+        // Bab 3
+        { ch: 2, name: 'Wajah Kucing', map: ['A...B','AAABB','CCDBE','CFDEE','.FFE.'] },
+        { ch: 2, name: 'Bantal Hati', map: ['.A.B.','AACBB','DDCEE','.DFF.','..F..'] },
+        { ch: 2, name: 'Kuintet 5x5', map: ['AABBB','ACCDB','ACCDB','EEDDD','EEFFF'] },
+        { ch: 2, name: 'Bolong Tengah', map: ['AABBB','ACCDB','AC#DB','EEDDF','EEFFF'] },
+        { ch: 2, name: 'Kasur Ikan', map: ['.AAA.B','AACBBB','DCCEEB','DDCEFF','.DDFF.'] },
+        { ch: 2, name: 'Rumah Kucing', map: ['..A..','.AAB.','CCABB','CDDBE','CDFFE','GGFFE'] },
+        // Bab 4
+        { ch: 3, name: 'Meja Kopi', map: ['AABBC','A#BBC','ADCCC','EDDFF','EE#FF','EEGGG'] },
+        { ch: 3, name: 'Meja Bundar', map: ['.AABB.','CAABDD','CCEBDF','GGEBFF','.GEEF.'] },
+        { ch: 3, name: 'Kotak Penuh', map: ['AABBBB','ACCDDB','ACCFDD','EEFFFG','EEEGGG'] },
+        { ch: 3, name: 'Donat Besar', map: ['.ACDB.','AACDBB','EE..FG','EH..FG','HHIIJJ','.HIIJ.'] },
+        { ch: 3, name: 'Tiga Halangan', map: ['AAABBB','AC#DDB','ECDDFF','ECC#FG','HII#GG','HHIIGG'] },
+        { ch: 3, name: 'Penuh Sesak', map: ['AAABBB','ACCDDB','ACFEDB','GFFEDH','GGEEHH','GGIIIH'] },
+        // Bab 5
+        { ch: 4, name: 'Kucing Duduk', map: ['A...B.','AA.BB.','ACCDB.','CCEDDF','GGEDFF','.GGGFF'] },
+        { ch: 4, name: 'Teka-Teki 6x6', map: ['AAABBB','ACCDDB','ACFEDB','GGFEEH','GFFIHH','GIIIHH'] },
+        { ch: 4, name: 'Kardus Lebar', map: ['AAABBBC','ADDEBBC','FDDEECC','FFGEEHI','JFGGHHI','JJJHHII'] },
+        { ch: 4, name: 'Kafe Sibuk', map: ['AABBCCD','A#BE#CD','FFBEGGD','FHHEEGI','HHJ#KII','JJJ#KKI'] },
+        { ch: 4, name: 'Menara Kucing', map: ['.AAAA.','BBCCDD','B.CE.D','FFCEGG','FHEEIG','HHJ.II','.JJKK.'] },
+        { ch: 4, name: 'Istana Kucing 7x7', map: ['AAABBBB','ACCDDFF','ACGDDFF','HGGIIJF','HHKKIJL','HMKIIJL','MMMNNLL'] }
+      ];
+
+      /* ========================
+         STORAGE
+         ======================== */
+      const SAVE_KEY = 'kucing_fit_save_v1';
+      const defaultSave = {
+        unlockedLevel: 1,
+        stars: {},
+        randomWins: 0,
+        soundOn: true,
+        darkMode: false
+      };
+
+      function loadSave() {
+        try {
+          const raw = localStorage.getItem(SAVE_KEY);
+          return raw ? Object.assign({}, defaultSave, JSON.parse(raw)) : Object.assign({}, defaultSave);
+        } catch (e) {
+          return Object.assign({}, defaultSave);
+        }
+      }
+
+      function persist() {
+        try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {}
+      }
+
+      const save = loadSave();
+
+      /* ========================
+         WEB AUDIO API
+         ======================== */
+      let audioCtx = null;
+      function getCtx() {
+        if (!save.soundOn) return null;
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          return audioCtx;
+        } catch (e) { return null; }
+      }
+
+      function sfx(kind) {
+        const ctx = getCtx();
+        if (!ctx) return;
+        const t = ctx.currentTime;
+        try {
+          if (kind === 'lift') {
+            const o = ctx.createOscillator(), g = ctx.createGain();
+            o.type = 'sine';
+            o.frequency.setValueAtTime(380, t);
+            o.frequency.exponentialRampToValueAtTime(620, t + 0.08);
+            g.gain.setValueAtTime(0.08, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+            o.connect(g).connect(ctx.destination);
+            o.start(t); o.stop(t + 0.1);
+          } else if (kind === 'rotate') {
+            const o = ctx.createOscillator(), g = ctx.createGain();
+            o.type = 'triangle';
+            o.frequency.setValueAtTime(540, t);
+            o.frequency.exponentialRampToValueAtTime(320, t + 0.05);
+            g.gain.setValueAtTime(0.09, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+            o.connect(g).connect(ctx.destination);
+            o.start(t); o.stop(t + 0.07);
+          } else if (kind === 'place') {
+            const o = ctx.createOscillator(), g = ctx.createGain();
+            o.type = 'triangle';
+            o.frequency.setValueAtTime(190, t);
+            o.frequency.exponentialRampToValueAtTime(85, t + 0.09);
+            g.gain.setValueAtTime(0.16, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+            o.connect(g).connect(ctx.destination);
+            o.start(t); o.stop(t + 0.11);
+            // Soft chime
+            const o2 = ctx.createOscillator(), g2 = ctx.createGain();
+            o2.type = 'sine';
+            o2.frequency.setValueAtTime(587, t + 0.02);
+            g2.gain.setValueAtTime(0.05, t + 0.02);
+            g2.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+            o2.connect(g2).connect(ctx.destination);
+            o2.start(t + 0.02); o2.stop(t + 0.19);
+          } else if (kind === 'boop') {
+            const o = ctx.createOscillator(), g = ctx.createGain();
+            o.type = 'sine';
+            o.frequency.setValueAtTime(220, t);
+            o.frequency.linearRampToValueAtTime(150, t + 0.1);
+            g.gain.setValueAtTime(0.08, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+            o.connect(g).connect(ctx.destination);
+            o.start(t); o.stop(t + 0.12);
+          } else if (kind === 'hint') {
+            const o = ctx.createOscillator(), g = ctx.createGain();
+            o.type = 'sine';
+            o.frequency.setValueAtTime(880, t);
+            o.frequency.exponentialRampToValueAtTime(1174, t + 0.15);
+            g.gain.setValueAtTime(0.07, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+            o.connect(g).connect(ctx.destination);
+            o.start(t); o.stop(t + 0.26);
+          } else if (kind === 'win') {
+            [523, 659, 784, 1046].forEach((f, i) => {
+              const o = ctx.createOscillator(), g = ctx.createGain();
+              o.type = 'triangle';
+              o.frequency.setValueAtTime(f, t + i * 0.08);
+              g.gain.setValueAtTime(0.11, t + i * 0.08);
+              g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.08 + 0.26);
+              o.connect(g).connect(ctx.destination);
+              o.start(t + i * 0.08); o.stop(t + i * 0.08 + 0.27);
+            });
+            // Meow glide
+            const m = ctx.createOscillator(), mg = ctx.createGain();
+            m.type = 'sine';
+            m.frequency.setValueAtTime(520, t + 0.34);
+            m.frequency.exponentialRampToValueAtTime(820, t + 0.44);
+            m.frequency.exponentialRampToValueAtTime(490, t + 0.62);
+            mg.gain.setValueAtTime(0.08, t + 0.34);
+            mg.gain.exponentialRampToValueAtTime(0.001, t + 0.64);
+            m.connect(mg).connect(ctx.destination);
+            m.start(t + 0.34); m.stop(t + 0.65);
+          }
+        } catch (e) {}
+      }
+
+      /* ========================
+         POLYOMINO HELPERS
+         ======================== */
+      function normalize(cells) {
+        let minR = Infinity, minC = Infinity;
+        for (const [r, c] of cells) {
+          if (r < minR) minR = r;
+          if (c < minC) minC = c;
+        }
+        return cells.map(([r, c]) => [r - minR, c - minC]);
+      }
+
+      function rotateCW(cells) {
+        return normalize(cells.map(([r, c]) => [c, -r]));
+      }
+
+      function getRotatedCells(baseCells, rot) {
+        let c = baseCells;
+        const n = ((rot % 4) + 4) % 4;
+        for (let i = 0; i < n; i++) c = rotateCW(c);
+        return c;
+      }
+
+      function shapeBounds(cells) {
+        let maxR = 0, maxC = 0;
+        for (const [r, c] of cells) {
+          if (r > maxR) maxR = r;
+          if (c > maxC) maxC = c;
+        }
+        return { h: maxR + 1, w: maxC + 1 };
+      }
+
+      /* ========================
+         TWO-PASS STROKE UNION CAT SVG RENDERER
+         ======================== */
+      const CELL_S = 100;
+      const PAD = 5;
+
+      function buildCatSvg(piece, rot, expr, pixelW, pixelH) {
+        // expr: 'sleep' | 'alert' | 'happy'
+        const base = piece.baseCells;
+        const b = shapeBounds(base);
+        const baseW = b.w * CELL_S;
+        const baseH = b.h * CELL_S;
+        const coat = piece.coat;
+        const cellSet = new Set(base.map(([r, c]) => r + ',' + c));
+        const has = (r, c) => cellSet.has(r + ',' + c);
+
+        // Determine head cell (smallest degree -> end of cat, else top-left)
+        let headCell = base[0];
+        let minDeg = 9;
+        for (const [r, c] of base) {
+          const deg = (has(r - 1, c) ? 1 : 0) + (has(r + 1, c) ? 1 : 0) + (has(r, c - 1) ? 1 : 0) + (has(r, c + 1) ? 1 : 0);
+          if (deg < minDeg || (deg === minDeg && (r < headCell[0] || (r === headCell[0] && c < headCell[1])))) {
+            minDeg = deg;
+            headCell = [r, c];
+          }
+        }
+
+        // Determine tail cell (farthest from head)
+        let tailCell = null;
+        if (base.length >= 2) {
+          let bestDist = -1;
+          for (const [r, c] of base) {
+            if (r === headCell[0] && c === headCell[1]) continue;
+            const d = Math.abs(r - headCell[0]) + Math.abs(c - headCell[1]);
+            if (d > bestDist) {
+              bestDist = d;
+              tailCell = [r, c];
+            }
+          }
+        }
+
+        const innerR = 22;
+        const outlineGrow = 5.5;
+        const strokeColor = save.darkMode ? '#1a1423' : '#452e1e';
+        const clipId = 'catclip-' + piece.uid;
+
+        let pass1 = '';
+        let pass2 = '';
+        let motifs = '';
+
+        for (const [r, c] of base) {
+          const x = c * CELL_S + PAD;
+          const y = r * CELL_S + PAD;
+          const w = CELL_S - PAD * 2;
+          const h = CELL_S - PAD * 2;
+
+          // Pass 1: Expanded outline
+          pass1 += '<rect x="' + (x - outlineGrow) + '" y="' + (y - outlineGrow) + '" width="' + (w + outlineGrow * 2) + '" height="' + (h + outlineGrow * 2) + '" rx="' + (innerR + outlineGrow) + '" fill="' + strokeColor + '"/>';
+          // Pass 2: Body fill
+          pass2 += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + innerR + '" fill="' + coat.base + '"/>';
+
+          // Bridges to right & bottom neighbors
+          if (has(r, c + 1)) {
+            const bx = (c + 1) * CELL_S - PAD - 2;
+            const by = y;
+            pass1 += '<rect x="' + (bx - outlineGrow) + '" y="' + (by - outlineGrow) + '" width="' + (PAD * 2 + 4 + outlineGrow * 2) + '" height="' + (h + outlineGrow * 2) + '" fill="' + strokeColor + '"/>';
+            pass2 += '<rect x="' + bx + '" y="' + by + '" width="' + (PAD * 2 + 4) + '" height="' + h + '" fill="' + coat.base + '"/>';
+          }
+          if (has(r + 1, c)) {
+            const bx = x;
+            const by = (r + 1) * CELL_S - PAD - 2;
+            pass1 += '<rect x="' + (bx - outlineGrow) + '" y="' + (by - outlineGrow) + '" width="' + (w + outlineGrow * 2) + '" height="' + (PAD * 2 + 4 + outlineGrow * 2) + '" fill="' + strokeColor + '"/>';
+            pass2 += '<rect x="' + bx + '" y="' + by + '" width="' + w + '" height="' + (PAD * 2 + 4) + '" fill="' + coat.base + '"/>';
+          }
+
+          // Pass 3: Fur Motifs (inside clipPath)
+          const cx = c * CELL_S + 50;
+          const cy = r * CELL_S + 50;
+          if (coat.pattern === 'tabby') {
+            motifs += '<path d="M' + (cx - 38) + ' ' + (cy - 18) + 'q14 6 22 0M' + (cx + 16) + ' ' + (cy + 16) + 'q14 -6 22 0" fill="none" stroke="' + coat.mark + '" stroke-width="8" stroke-linecap="round" opacity="0.65"/>';
+          } else if (coat.pattern === 'calico') {
+            const hash = (r * 7 + c * 13 + piece.idx * 5) % 3;
+            if (hash === 0) motifs += '<circle cx="' + (cx - 18) + '" cy="' + (cy - 16) + '" r="28" fill="' + coat.mark + '" opacity="0.9"/>';
+            else if (hash === 1) motifs += '<circle cx="' + (cx + 20) + '" cy="' + (cy + 14) + '" r="26" fill="' + coat.mark2 + '" opacity="0.88"/>';
+            else motifs += '<circle cx="' + (cx - 12) + '" cy="' + (cy + 20) + '" r="20" fill="' + coat.mark + '" opacity="0.85"/>';
+          } else if (coat.pattern === 'spots') {
+            motifs += '<circle cx="' + (cx - 16) + '" cy="' + (cy - 14) + '" r="10" fill="' + coat.mark + '" opacity="0.55"/>';
+            motifs += '<circle cx="' + (cx + 22) + '" cy="' + (cy + 18) + '" r="12" fill="' + coat.mark + '" opacity="0.55"/>';
+          } else if (coat.pattern === 'tux' || coat.pattern === 'belly') {
+            motifs += '<ellipse cx="' + cx + '" cy="' + (cy + 26) + '" rx="26" ry="18" fill="' + coat.belly + '" opacity="0.88"/>';
+          }
+          // Subtle top sheen
+          motifs += '<rect x="' + (x + 12) + '" y="' + (y + 8) + '" width="' + (w - 24) + '" height="10" rx="5" fill="#fff" opacity="0.16"/>';
+        }
+
+        // Pass 4: Head & Ears (strictly inside headCell bounds)
+        const [hr, hc] = headCell;
+        const hx = hc * CELL_S + 50;
+        const hy = hr * CELL_S + 50;
+        const earColor = coat.pattern === 'siam' ? coat.mark : coat.base;
+        let face = '';
+        // Cute inner-bound ears
+        face += '<path d="M' + (hx - 32) + ' ' + (hy - 18) + ' L' + (hx - 36) + ' ' + (hy - 40) + ' L' + (hx - 14) + ' ' + (hy - 28) + ' Z" fill="' + earColor + '" stroke="' + strokeColor + '" stroke-width="4" stroke-linejoin="round"/>';
+        face += '<path d="M' + (hx - 30) + ' ' + (hy - 21) + ' L' + (hx - 32) + ' ' + (hy - 33) + ' L' + (hx - 19) + ' ' + (hy - 26) + ' Z" fill="' + coat.earIn + '"/>';
+        face += '<path d="M' + (hx + 32) + ' ' + (hy - 18) + ' L' + (hx + 36) + ' ' + (hy - 40) + ' L' + (hx + 14) + ' ' + (hy - 28) + ' Z" fill="' + earColor + '" stroke="' + strokeColor + '" stroke-width="4" stroke-linejoin="round"/>';
+        face += '<path d="M' + (hx + 30) + ' ' + (hy - 21) + ' L' + (hx + 32) + ' ' + (hy - 33) + ' L' + (hx + 19) + ' ' + (hy - 26) + ' Z" fill="' + coat.earIn + '"/>';
+
+        if (coat.pattern === 'siam') {
+          face += '<ellipse cx="' + hx + '" cy="' + (hy + 6) + '" rx="26" ry="20" fill="' + coat.mark + '" opacity="0.55"/>';
+        }
+
+        const glowClass = (coat.pattern === 'dark' || coat.pattern === 'tux') ? ' cat-eye-glow' : '';
+        if (expr === 'sleep') {
+          face += '<path d="M' + (hx - 23) + ' ' + (hy + 1) + ' q7 7 14 0" fill="none" stroke="' + coat.eye + '" stroke-width="4.2" stroke-linecap="round"/>';
+          face += '<path d="M' + (hx + 9) + ' ' + (hy + 1) + ' q7 7 14 0" fill="none" stroke="' + coat.eye + '" stroke-width="4.2" stroke-linecap="round"/>';
+        } else if (expr === 'happy') {
+          face += '<path d="M' + (hx - 23) + ' ' + (hy + 4) + ' q7 -9 14 0" fill="none" stroke="' + coat.eye + '" stroke-width="4.4" stroke-linecap="round"/>';
+          face += '<path d="M' + (hx + 9) + ' ' + (hy + 4) + ' q7 -9 14 0" fill="none" stroke="' + coat.eye + '" stroke-width="4.4" stroke-linecap="round"/>';
+          face += '<circle cx="' + (hx - 26) + '" cy="' + (hy + 12) + '" r="6" fill="#f398a8" opacity="0.65"/>';
+          face += '<circle cx="' + (hx + 26) + '" cy="' + (hy + 12) + '" r="6" fill="#f398a8" opacity="0.65"/>';
+        } else {
+          // alert / dragged wide sparkling eyes
+          face += '<circle class="' + glowClass + '" cx="' + (hx - 16) + '" cy="' + (hy + 2) + '" r="7.5" fill="' + coat.eye + '"/>';
+          face += '<circle class="' + glowClass + '" cx="' + (hx + 16) + '" cy="' + (hy + 2) + '" r="7.5" fill="' + coat.eye + '"/>';
+          face += '<circle cx="' + (hx - 18.5) + '" cy="' + (hy - 1) + '" r="2.8" fill="#fff"/>';
+          face += '<circle cx="' + (hx + 13.5) + '" cy="' + (hy - 1) + '" r="2.8" fill="#fff"/>';
+        }
+
+        // Nose & mouth w
+        face += '<path d="M' + (hx - 5) + ' ' + (hy + 10) + ' L' + (hx + 5) + ' ' + (hy + 10) + ' L' + hx + ' ' + (hy + 16) + ' Z" fill="' + coat.nose + '"/>';
+        face += '<path d="M' + (hx - 9) + ' ' + (hy + 19) + ' q4.5 5 9 0 q4.5 5 9 0" fill="none" stroke="' + strokeColor + '" stroke-width="3" stroke-linecap="round"/>';
+        // Whiskers
+        face += '<path d="M' + (hx - 35) + ' ' + (hy + 12) + ' h11 M' + (hx - 34) + ' ' + (hy + 19) + ' l10 -2 M' + (hx + 24) + ' ' + (hy + 12) + ' h11 M' + (hx + 24) + ' ' + (hy + 17) + ' l10 2" stroke="' + strokeColor + '" stroke-width="2.4" stroke-linecap="round" opacity="0.65"/>';
+
+        // Pass 5: Tail on farthest cell
+        let tail = '';
+        if (tailCell) {
+          const [tr, tc] = tailCell;
+          const tx = tc * CELL_S + 50;
+          const ty = tr * CELL_S + 50;
+          tail += '<path d="M' + (tx - 16) + ' ' + (ty + 22) + ' C' + (tx + 22) + ' ' + (ty + 28) + ', ' + (tx + 34) + ' ' + (ty - 12) + ', ' + (tx + 6) + ' ' + (ty - 18) + '" fill="none" stroke="' + strokeColor + '" stroke-width="18" stroke-linecap="round"/>';
+          tail += '<path d="M' + (tx - 16) + ' ' + (ty + 22) + ' C' + (tx + 22) + ' ' + (ty + 28) + ', ' + (tx + 34) + ' ' + (ty - 12) + ', ' + (tx + 6) + ' ' + (ty - 18) + '" fill="none" stroke="' + coat.base + '" stroke-width="11" stroke-linecap="round"/>';
+          tail += '<circle cx="' + (tx + 6) + '" cy="' + (ty - 18) + '" r="6" fill="' + coat.tailTip + '"/>';
+        }
+
+        // Rotation transform & viewBox
+        const nRot = ((rot % 4) + 4) % 4;
+        let vb = '0 0 ' + baseW + ' ' + baseH;
+        let tf = '';
+        if (nRot === 1) { vb = '0 0 ' + baseH + ' ' + baseW; tf = 'translate(' + baseH + ', 0) rotate(90)'; }
+        else if (nRot === 2) { tf = 'translate(' + baseW + ', ' + baseH + ') rotate(180)'; }
+        else if (nRot === 3) { vb = '0 0 ' + baseH + ' ' + baseW; tf = 'translate(0, ' + baseW + ') rotate(270)'; }
+
+        const sizeAttrs = pixelW ? (' width="' + pixelW + '" height="' + pixelH + '"') : '';
+        return '<svg' + sizeAttrs + ' viewBox="' + vb + '" xmlns="http://www.w3.org/2000/svg">' +
+          '<defs><clipPath id="' + clipId + '">' + pass2 + '</clipPath></defs>' +
+          '<g transform="' + tf + '">' +
+            pass1 +
+            pass2 +
+            '<g clip-path="url(#' + clipId + ')">' + motifs + '</g>' +
+            tail +
+            face +
+          '</g>' +
+        '</svg>';
+      }
+
+      /* ========================
+         CAFE PROPS FOR OBSTACLES (#)
+         ======================== */
+      function obstacleSvg(r, c, lvlNum) {
+        const kind = (r * 5 + c * 7 + lvlNum) % 4;
+        if (kind === 0) {
+          // Yarn ball
+          return '<svg width="78%" height="78%" viewBox="0 0 40 40">' +
+            '<circle cx="20" cy="21" r="14" fill="#e87a90" stroke="#452e1e" stroke-width="2.2"/>' +
+            '<path d="M9 17q11 8 22-2M10 25q12-6 20 3M14 10q2 13 12 21" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity="0.75"/>' +
+            '<path d="M31 28q5 5 1 8" fill="none" stroke="#e87a90" stroke-width="2.6" stroke-linecap="round"/>' +
+          '</svg>';
+        }
+        if (kind === 1) {
+          // Milk cup
+          return '<svg width="78%" height="78%" viewBox="0 0 40 40">' +
+            '<path d="M11 14h18l-2 17a3 3 0 0 1-3 2.6h-8A3 3 0 0 1 13 31z" fill="#fffaf2" stroke="#452e1e" stroke-width="2.2" stroke-linejoin="round"/>' +
+            '<path d="M29 17h3a4 4 0 0 1 0 8h-3" fill="none" stroke="#452e1e" stroke-width="2.2"/>' +
+            '<path d="M15 9q2-3 0-5M22 9q2-3 0-5" fill="none" stroke="#f2d5b8" stroke-width="2" stroke-linecap="round"/>' +
+          '</svg>';
+        }
+        if (kind === 2) {
+          // Cushion
+          return '<svg width="78%" height="78%" viewBox="0 0 40 40">' +
+            '<rect x="6" y="10" width="28" height="20" rx="8" fill="#6d9f71" stroke="#452e1e" stroke-width="2.2"/>' +
+            '<circle cx="20" cy="20" r="3" fill="#452e1e" opacity="0.5"/>' +
+          '</svg>';
+        }
+        // Toy fish
+        return '<svg width="78%" height="78%" viewBox="0 0 40 40">' +
+          '<path d="M29 20c0 5-6 9-12 9-4 0-7-2-9-4l-4 3v-16l4 3c2-2 5-4 9-4 6 0 12 4 12 9z" fill="#7aa8d9" stroke="#452e1e" stroke-width="2.2" stroke-linejoin="round"/>' +
+          '<circle cx="23" cy="18" r="1.8" fill="#452e1e"/>' +
+        '</svg>';
+      }
+
+      /* ========================
+         LEVEL PARSER & RANDOM GENERATOR
+         ======================== */
+      let uidCounter = 1;
+
+      function parseAsciiLevel(def, lvlNumber, isRandom) {
+        const rows = def.map.length;
+        const cols = Math.max.apply(null, def.map.map(s => s.length));
+        const playable = new Set();
+        const obstacles = new Set();
+        const letterCells = {};
+
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const ch = (def.map[r] && def.map[r][c]) ? def.map[r][c] : '.';
+            if (ch === '.') continue;
+            if (ch === '#') { obstacles.add(r + ',' + c); continue; }
+            playable.add(r + ',' + c);
+            if (!letterCells[ch]) letterCells[ch] = [];
+            letterCells[ch].push([r, c]);
+          }
+        }
+
+        const keys = Object.keys(letterCells).sort();
+        const pieces = keys.map((k, idx) => {
+          const raw = letterCells[k];
+          const minR = Math.min.apply(null, raw.map(x => x[0]));
+          const minC = Math.min.apply(null, raw.map(x => x[1]));
+          const baseCells = raw.map(([r, c]) => [r - minR, c - minC]);
+          const initRot = (lvlNumber <= 2 && !isRandom) ? 0 : ((lvlNumber * 3 + idx * 5) % 4);
+          return {
+            uid: uidCounter++,
+            idx,
+            key: k,
+            coat: COATS[(idx + lvlNumber - 1) % COATS.length],
+            baseCells,
+            solR: minR,
+            solC: minC,
+            solRot: 0,
+            rot: initRot,
+            placed: null
+          };
+        });
+
+        // Deterministic shuffle of tray order for Lv 3+
+        if (lvlNumber >= 3 || isRandom) {
+          for (let i = pieces.length - 1; i > 0; i--) {
+            const j = (i * 7 + lvlNumber * 3) % (i + 1);
+            const tmp = pieces[i]; pieces[i] = pieces[j]; pieces[j] = tmp;
+          }
+        }
+
+        return {
+          isRandom: !!isRandom,
+          num: lvlNumber,
+          name: def.name,
+          chapter: isRandom ? 'Mode Acak (Tak Terbatas)' : CHAPTERS[def.ch],
+          rows, cols,
+          playable, obstacles,
+          pieces
+        };
+      }
+
+      function generateRandomLevel(rows, cols, minSz, maxSz, obsCount) {
+        const grid = Array.from({ length: rows }, () => Array(cols).fill(-1));
+        const obs = [];
+        const dirs = [[0, 1], [1, 0], [0, -1], [-1, 0]];
+
+        let tries = 0;
+        while (obs.length < obsCount && tries < 80) {
+          tries++;
+          const r = Math.floor(Math.random() * rows);
+          const c = Math.floor(Math.random() * cols);
+          if (grid[r][c] === -1) {
+            grid[r][c] = -2;
+            obs.push([r, c]);
+          }
+        }
+
+        const countEmptyNeighbors = (r, c) => {
+          let n = 0;
+          for (const [dr, dc] of dirs) {
+            const nr = r + dr, nc = c + dc;
+            if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && grid[nr][nc] === -1) n++;
+          }
+          return n;
+        };
+
+        const groups = [];
+        let gid = 0;
+
+        while (true) {
+          // Pick empty cell with fewest empty neighbors
+          let best = null, bestDeg = 9;
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              if (grid[r][c] !== -1) continue;
+              const deg = countEmptyNeighbors(r, c);
+              if (deg < bestDeg) { bestDeg = deg; best = [r, c]; }
+            }
+          }
+          if (!best) break;
+
+          const target = minSz + Math.floor(Math.random() * (maxSz - minSz + 1));
+          const shape = [best];
+          grid[best[0]][best[1]] = gid;
+
+          while (shape.length < target) {
+            const cands = [];
+            for (const [sr, sc] of shape) {
+              for (const [dr, dc] of dirs) {
+                const nr = sr + dr, nc = sc + dc;
+                if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && grid[nr][nc] === -1) {
+                  cands.push([nr, nc]);
+                }
+              }
+            }
+            if (!cands.length) break;
+            const pick = cands[Math.floor(Math.random() * cands.length)];
+            grid[pick[0]][pick[1]] = gid;
+            shape.push(pick);
+          }
+
+          if (shape.length === 1) {
+            let merged = false;
+            const [r, c] = shape[0];
+            for (const [dr, dc] of dirs) {
+              const nr = r + dr, nc = c + dc;
+              if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && grid[nr][nc] >= 0) {
+                const ng = grid[nr][nc];
+                if (groups[ng] && groups[ng].length < 5) {
+                  groups[ng].push([r, c]);
+                  grid[r][c] = ng;
+                  merged = true;
+                  break;
+                }
+              }
+            }
+            if (merged) continue;
+          }
+
+          groups.push(shape);
+          gid++;
+        }
+
+        const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        const map = Array.from({ length: rows }, () => Array(cols).fill('.'));
+        obs.forEach(([r, c]) => { map[r][c] = '#'; });
+        groups.forEach((g, idx) => {
+          const ch = letters[idx % letters.length];
+          g.forEach(([r, c]) => { map[r][c] = ch; });
+        });
+
+        return parseAsciiLevel({
+          name: 'Acak ' + rows + '×' + cols,
+          map: map.map(row => row.join(''))
+        }, 99, true);
+      }
+
+      /* ========================
+         GAME STATE
+         ======================== */
+      let curLevelIdx = Math.max(0, Math.min(LEVELS.length - 1, save.unlockedLevel - 1));
+      let curLevel = null;
+      let cellSize = 48;
+      let selectedUid = null;
+      let moves = 0;
+      let hintsUsed = 0;
+      let isWon = false;
+      let hintTimer = null;
+      let hintCoords = [];
+      let lastTapInfo = { uid: null, time: 0 };
+
+      const boardGrid = document.getElementById('boardGrid');
+      const boardStage = document.getElementById('boardStage');
+      const trayWrap = document.getElementById('trayWrap');
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+
+      function showToast(msg, ms) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms || 1800);
+      }
+
+      function computeCellSize() {
+        const rect = boardStage.getBoundingClientRect();
+        const maxW = Math.max(200, rect.width - 28);
+        const maxH = Math.max(180, rect.height - 28);
+        const gap = 3;
+        const cw = Math.floor((maxW - (curLevel.cols - 1) * gap) / curLevel.cols);
+        const ch = Math.floor((maxH - (curLevel.rows - 1) * gap) / curLevel.rows);
+        cellSize = Math.max(30, Math.min(68, Math.min(cw, ch)));
+      }
+
+      function canPlace(piece, anchorR, anchorC, rot) {
+        const cells = getRotatedCells(piece.baseCells, rot);
+        for (const [dr, dc] of cells) {
+          const r = anchorR + dr;
+          const c = anchorC + dc;
+          const k = r + ',' + c;
+          if (!curLevel.playable.has(k)) return false;
+          for (const other of curLevel.pieces) {
+            if (other.uid === piece.uid || !other.placed) continue;
+            const oCells = getRotatedCells(other.baseCells, other.rot);
+            for (const [odr, odc] of oCells) {
+              if (other.placed.r + odr === r && other.placed.c + odc === c) return false;
+            }
+          }
+        }
+        return true;
+      }
+
+      function spawnParticles(x, y, emojis) {
+        const list = emojis || ['✨', '🐾', '💛'];
+        for (let i = 0; i < 6; i++) {
+          const el = document.createElement('span');
+          el.className = 'particle';
+          el.textContent = list[i % list.length];
+          el.style.left = x + 'px';
+          el.style.top = y + 'px';
+          const ang = (Math.PI * 2 * i) / 6 + Math.random() * 0.4;
+          const dist = 34 + Math.random() * 34;
+          el.style.setProperty('--dx', Math.cos(ang) * dist + 'px');
+          el.style.setProperty('--dy', (Math.sin(ang) * dist - 14) + 'px');
+          document.body.appendChild(el);
+          setTimeout(() => el.remove(), 780);
+        }
+      }
+
+      function checkWin() {
+        const allPlaced = curLevel.pieces.every(p => p.placed !== null);
+        if (!allPlaced || isWon) return;
+        isWon = true;
+        clearHint();
+        sfx('win');
+        if (navigator.vibrate) try { navigator.vibrate([18, 40, 24]); } catch (e) {}
+
+        // Save stars
+        const stars = hintsUsed <= 0 ? 3 : (hintsUsed <= 2 ? 2 : 1);
+        if (curLevel.isRandom) {
+          save.randomWins++;
+        } else {
+          const prev = save.stars[curLevel.num] || 0;
+          if (stars > prev) save.stars[curLevel.num] = stars;
+          if (curLevel.num >= save.unlockedLevel && curLevel.num < LEVELS.length) {
+            save.unlockedLevel = curLevel.num + 1;
+          }
+        }
+        persist();
+
+        renderBoard(true);
+        const br = boardGrid.getBoundingClientRect();
+        spawnParticles(br.left + br.width / 2, br.top + br.height / 2, ['❤️', '⭐', '🐾', '✨', '💛', '🎉']);
+
+        setTimeout(() => {
+          document.getElementById('winTitle').textContent = curLevel.isRandom ? 'Mode Acak Selesai!' : 'Meong! Kardus Penuh!';
+          document.getElementById('winStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+          document.getElementById('winStats').textContent = curLevel.pieces.length + ' kucing • ' + moves + ' langkah • ' + hintsUsed + ' petunjuk';
+          document.getElementById('winNextBtn').textContent = curLevel.isRandom ? 'Acak Lagi →' : (curLevel.num < LEVELS.length ? 'Level Berikutnya →' : 'Main Ulang Lv 1');
+          document.getElementById('winModal').classList.add('show');
+        }, 720);
+      }
+
+      function clearHint() {
+        clearTimeout(hintTimer);
+        hintCoords = [];
+        boardGrid.querySelectorAll('.hint-cell').forEach(el => el.classList.remove('hint-cell'));
+      }
+
+      function loadCurated(idx) {
+        curLevelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+        curLevel = parseAsciiLevel(LEVELS[curLevelIdx], curLevelIdx + 1, false);
+        resetLevelState();
+      }
+
+      function resetLevelState() {
+        isWon = false;
+        selectedUid = null;
+        moves = 0;
+        hintsUsed = 0;
+        clearHint();
+        document.getElementById('hdrLvlNum').textContent = curLevel.isRandom ? 'Acak' : ('Lv ' + curLevel.num);
+        document.getElementById('hdrLvlName').textContent = curLevel.name;
+        document.getElementById('hdrChapter').textContent = curLevel.chapter;
+        document.getElementById('tipBar').classList.toggle('hidden', curLevel.isRandom || curLevel.num !== 1);
+        computeCellSize();
+        renderAll();
+      }
+
+      function renderAll() {
+        renderBoard(isWon);
+        renderTray();
+        updateActionButtons();
+      }
+
+      function updateActionButtons() {
+        const sel = curLevel.pieces.find(p => p.uid === selectedUid);
+        document.getElementById('rotateBtn').disabled = !sel || isWon;
+        document.getElementById('liftBtn').disabled = !sel || !sel.placed || isWon;
+        document.getElementById('hintBtn').disabled = isWon;
+      }
+
+      function renderBoard(celebrate) {
+        const gap = 3;
+        boardGrid.style.gap = gap + 'px';
+        boardGrid.style.gridTemplateColumns = 'repeat(' + curLevel.cols + ', ' + cellSize + 'px)';
+        boardGrid.style.gridTemplateRows = 'repeat(' + curLevel.rows + ', ' + cellSize + 'px)';
+        boardGrid.innerHTML = '';
+
+        for (let r = 0; r < curLevel.rows; r++) {
+          for (let c = 0; c < curLevel.cols; c++) {
+            const cell = document.createElement('div');
+            cell.className = 'cell';
+            cell.dataset.r = r;
+            cell.dataset.c = c;
+            const k = r + ',' + c;
+            if (curLevel.obstacles.has(k)) {
+              cell.classList.add('obstacle');
+              cell.innerHTML = obstacleSvg(r, c, curLevel.num);
+            } else if (curLevel.playable.has(k)) {
+              cell.classList.add('playable');
+            } else {
+              cell.classList.add('void');
+            }
+            if (hintCoords.some(h => h[0] === r && h[1] === c)) {
+              cell.classList.add('hint-cell');
+            }
+            boardGrid.appendChild(cell);
+          }
+        }
+
+        curLevel.pieces.forEach((p, idx) => {
+          if (!p.placed) return;
+          const cells = getRotatedCells(p.baseCells, p.rot);
+          const b = shapeBounds(cells);
+          const w = b.w * cellSize + (b.w - 1) * gap;
+          const h = b.h * cellSize + (b.h - 1) * gap;
+
+          const wrap = document.createElement('div');
+          wrap.className = 'placed-cat' + (selectedUid === p.uid ? ' selected' : '') + (celebrate ? ' win-wave' : '');
+          if (celebrate) wrap.style.animationDelay = (idx * 0.08) + 's';
+          wrap.style.left = (p.placed.c * (cellSize + gap)) + 'px';
+          wrap.style.top = (p.placed.r * (cellSize + gap)) + 'px';
+          wrap.style.width = w + 'px';
+          wrap.style.height = h + 'px';
+          wrap.innerHTML = buildCatSvg(p, p.rot, celebrate ? 'happy' : 'sleep', w, h);
+
+          wrap.addEventListener('pointerdown', (e) => {
+            if (isWon) return;
+            startDrag(e, p, true, wrap);
+          });
+          boardGrid.appendChild(wrap);
+        });
+      }
+
+      function renderTray() {
+        trayWrap.innerHTML = '';
+        const unplaced = curLevel.pieces.filter(p => !p.placed);
+        if (!unplaced.length) {
+          trayWrap.innerHTML = '<div class="tray-empty">Semua kucing sudah masuk kardus! 🐾</div>';
+          return;
+        }
+        const miniS = Math.max(20, Math.min(30, Math.floor(cellSize * 0.56)));
+        unplaced.forEach(p => {
+          const cells = getRotatedCells(p.baseCells, p.rot);
+          const b = shapeBounds(cells);
+          const btn = document.createElement('div');
+          btn.className = 'tray-piece' + (selectedUid === p.uid ? ' selected' : '');
+          btn.dataset.uid = p.uid;
+          btn.innerHTML = buildCatSvg(p, p.rot, 'sleep', b.w * miniS, b.h * miniS);
+          btn.addEventListener('pointerdown', (e) => {
+            if (isWon) return;
+            startDrag(e, p, false, btn);
+          });
+          trayWrap.appendChild(btn);
+        });
+      }
+
+      /* ========================
+         POINTER DRAG & DROP + FINGER OFFSET
+         ======================== */
+      let dragState = null;
+
+      function clearGhost() {
+        boardGrid.querySelectorAll('.ghost-ok, .ghost-bad').forEach(el => {
+          el.classList.remove('ghost-ok', 'ghost-bad');
+        });
+      }
+
+      function updateGhost(ghostX, ghostY, piece) {
+        clearGhost();
+        const rect = boardGrid.getBoundingClientRect();
+        const cells = getRotatedCells(piece.baseCells, piece.rot);
+        const b = shapeBounds(cells);
+        const step = cellSize + 3;
+        const anchorC = Math.round((ghostX - rect.left - (b.w * cellSize) / 2) / step);
+        const anchorR = Math.round((ghostY - rect.top - (b.h * cellSize) / 2) / step);
+
+        const insideRough = anchorR >= -1 && anchorR <= curLevel.rows && anchorC >= -1 && anchorC <= curLevel.cols;
+        if (!insideRough) return null;
+
+        const valid = canPlace(piece, anchorR, anchorC, piece.rot);
+        for (const [dr, dc] of cells) {
+          const rr = anchorR + dr;
+          const cc = anchorC + dc;
+          if (rr < 0 || rr >= curLevel.rows || cc < 0 || cc >= curLevel.cols) continue;
+          const cellEl = boardGrid.querySelector('.cell[data-r="' + rr + '"][data-c="' + cc + '"]');
+          if (cellEl) cellEl.classList.add(valid ? 'ghost-ok' : 'ghost-bad');
+        }
+        return { r: anchorR, c: anchorC, valid };
+      }
+
+      function startDrag(e, piece, fromBoard, sourceEl) {
+        e.preventDefault();
+        const isTouch = e.pointerType === 'touch';
+        const offsetY = isTouch ? -60 : 0;
+        const startX = e.clientX;
+        const startY = e.clientY;
+        const prevPlaced = piece.placed ? { r: piece.placed.r, c: piece.placed.c } : null;
+
+        dragState = {
+          piece, fromBoard, sourceEl, prevPlaced,
+          startX, startY, offsetY,
+          moved: false, ghostEl: null, lastDrop: null
+        };
+
+        const onMove = (ev) => {
+          if (!dragState) return;
+          const dist = Math.hypot(ev.clientX - dragState.startX, ev.clientY - dragState.startY);
+          if (!dragState.moved && dist >= 8) {
+            dragState.moved = true;
+            selectedUid = piece.uid;
+            sfx('lift');
+            if (dragState.fromBoard) {
+              piece.placed = null;
+              renderBoard(false);
+              renderTray();
+            } else {
+              sourceEl.style.opacity = '0.25';
+            }
+
+            // Create 1:1 ghost
+            const cells = getRotatedCells(piece.baseCells, piece.rot);
+            const b = shapeBounds(cells);
+            const gw = b.w * cellSize + (b.w - 1) * 3;
+            const gh = b.h * cellSize + (b.h - 1) * 3;
+            const gEl = document.createElement('div');
+            gEl.className = 'drag-ghost';
+            gEl.innerHTML = buildCatSvg(piece, piece.rot, 'alert', gw, gh);
+            document.body.appendChild(gEl);
+            dragState.ghostEl = gEl;
+          }
+
+          if (dragState.moved && dragState.ghostEl) {
+            const gx = ev.clientX;
+            const gy = ev.clientY + dragState.offsetY;
+            dragState.ghostEl.style.left = gx + 'px';
+            dragState.ghostEl.style.top = gy + 'px';
+            dragState.lastDrop = updateGhost(gx, gy, piece);
+          }
+        };
+
+        const onUp = () => {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onUp);
+          if (!dragState) return;
+
+          const ds = dragState;
+          dragState = null;
+          clearGhost();
+          if (ds.ghostEl) ds.ghostEl.remove();
+
+          if (!ds.moved) {
+            // TAP
+            const now = Date.now();
+            if (ds.fromBoard) {
+              if (lastTapInfo.uid === piece.uid && now - lastTapInfo.time < 340) {
+                // Double-tap returns to tray
+                piece.placed = null;
+                selectedUid = null;
+                sfx('lift');
+                renderAll();
+                lastTapInfo = { uid: null, time: 0 };
+              } else {
+                selectedUid = piece.uid;
+                sfx('rotate');
+                renderAll();
+                lastTapInfo = { uid: piece.uid, time: now };
+              }
+            } else {
+              // Tap in tray rotates 90° CW
+              piece.rot = (piece.rot + 1) % 4;
+              selectedUid = piece.uid;
+              sfx('rotate');
+              renderAll();
+              const newBtn = trayWrap.querySelector('.tray-piece[data-uid="' + piece.uid + '"]');
+              if (newBtn) newBtn.classList.add('spin-pop');
+            }
+            return;
+          }
+
+          // DRAG DROP
+          if (ds.lastDrop && ds.lastDrop.valid) {
+            piece.placed = { r: ds.lastDrop.r, c: ds.lastDrop.c };
+            selectedUid = null;
+            moves++;
+            sfx('place');
+            if (navigator.vibrate) try { navigator.vibrate(12); } catch (er) {}
+            document.getElementById('tipBar').classList.add('hidden');
+            clearHint();
+            renderAll();
+            checkWin();
+          } else {
+            sfx('boop');
+            piece.placed = ds.fromBoard ? ds.prevPlaced : null;
+            selectedUid = piece.uid;
+            renderAll();
+          }
+        };
+
+        window.addEventListener('pointermove', onMove, { passive: false });
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
+      }
+
+      /* ========================
+         ACTION BUTTONS & KEYBOARD
+         ======================== */
+      function rotateSelected() {
+        if (isWon) return;
+        const p = curLevel.pieces.find(x => x.uid === selectedUid);
+        if (!p) { showToast('Pilih dulu kucing yang mau diputar'); return; }
+        const nextRot = (p.rot + 1) % 4;
+        sfx('rotate');
+        if (p.placed) {
+          if (canPlace(p, p.placed.r, p.placed.c, nextRot)) {
+            p.rot = nextRot;
+          } else {
+            p.placed = null;
+            p.rot = nextRot;
+            showToast('Mentok! Kucing diangkat ke keranjang');
+          }
+        } else {
+          p.rot = nextRot;
+        }
+        renderAll();
+      }
+
+      document.getElementById('rotateBtn').addEventListener('click', rotateSelected);
+      document.getElementById('liftBtn').addEventListener('click', () => {
+        const p = curLevel.pieces.find(x => x.uid === selectedUid);
+        if (!p || !p.placed) return;
+        p.placed = null;
+        sfx('lift');
+        renderAll();
+      });
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        curLevel.pieces.forEach(p => { p.placed = null; });
+        selectedUid = null;
+        clearHint();
+        sfx('boop');
+        renderAll();
+      });
+
+      document.getElementById('hintBtn').addEventListener('click', () => {
+        if (isWon) return;
+        // Find a piece not yet in its solution slot
+        const target = curLevel.pieces.find(p => !p.placed || p.placed.r !== p.solR || p.placed.c !== p.solC || p.rot !== p.solRot);
+        if (!target) return;
+        hintsUsed++;
+        sfx('hint');
+        clearHint();
+        const solCells = getRotatedCells(target.baseCells, target.solRot);
+        hintCoords = solCells.map(([dr, dc]) => [target.solR + dr, target.solC + dc]);
+        selectedUid = target.uid;
+        target.rot = target.solRot;
+        if (target.placed && (target.placed.r !== target.solR || target.placed.c !== target.solC)) {
+          target.placed = null;
+        }
+        renderAll();
+        showToast('Taruh ' + target.coat.name + ' di garis emas berkedip!', 2400);
+        hintTimer = setTimeout(() => { clearHint(); }, 3500);
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'r' || e.key === 'R' || e.key === ' ') {
+          if (!document.querySelector('.modal-bg.show')) {
+            e.preventDefault();
+            rotateSelected();
+          }
+        }
+      });
+
+      /* ========================
+         THEME, SOUND & MODALS
+         ======================== */
+      function syncPrefsUI() {
+        document.body.classList.toggle('dark', !!save.darkMode);
+        document.getElementById('themeBtn').textContent = save.darkMode ? '☀️' : '🌙';
+        document.getElementById('soundBtn').classList.toggle('off', !save.soundOn);
+        document.getElementById('spkOn').style.display = save.soundOn ? 'block' : 'none';
+        document.getElementById('spkOff').style.display = save.soundOn ? 'none' : 'block';
+      }
+
+      document.getElementById('themeBtn').addEventListener('click', () => {
+        save.darkMode = !save.darkMode;
+        persist(); syncPrefsUI(); renderAll();
+        showToast(save.darkMode ? 'Mode Malam aktif 🌙' : 'Mode Siang hangat ☀️');
+      });
+
+      document.getElementById('soundBtn').addEventListener('click', () => {
+        save.soundOn = !save.soundOn;
+        persist(); syncPrefsUI();
+        if (save.soundOn) sfx('lift');
+      });
+
+      const levelsModal = document.getElementById('levelsModal');
+      function renderLevelPicker() {
+        const cont = document.getElementById('chaptersContainer');
+        cont.innerHTML = '';
+        let done = 0;
+        LEVELS.forEach((lv, i) => { if (save.stars[i + 1]) done++; });
+        document.getElementById('progressSummary').textContent = done + ' / ' + LEVELS.length + ' selesai';
+        document.getElementById('randWinsLabel').textContent = 'Menang Mode Acak: ' + save.randomWins + ' kali';
+
+        CHAPTERS.forEach((chTitle, chIdx) => {
+          const h = document.createElement('div');
+          h.className = 'chapter-title';
+          h.textContent = chTitle;
+          cont.appendChild(h);
+
+          const grid = document.createElement('div');
+          grid.className = 'level-grid';
+          LEVELS.forEach((lv, idx) => {
+            if (lv.ch !== chIdx) return;
+            const num = idx + 1;
+            const locked = num > save.unlockedLevel;
+            const st = save.stars[num] || 0;
+            const tile = document.createElement('button');
+            tile.type = 'button';
+            tile.className = 'lvl-tile' + (locked ? ' locked' : '') + (!curLevel.isRandom && curLevel.num === num ? ' current' : '');
+            tile.innerHTML =
+              '<span class="lvl-tile-num">' + (locked ? '🔒 ' : '') + num + '</span>' +
+              '<span class="lvl-tile-name">' + lv.name + '</span>' +
+              '<span class="lvl-tile-stars">' + (st ? '★'.repeat(st) + '☆'.repeat(3 - st) : '☆☆☆') + '</span>';
+            if (!locked) {
+              tile.addEventListener('click', () => {
+                levelsModal.classList.remove('show');
+                loadCurated(idx);
+              });
+            }
+            grid.appendChild(tile);
+          });
+          cont.appendChild(grid);
+        });
+      }
+
+      document.getElementById('openLevelsBtn').addEventListener('click', () => {
+        renderLevelPicker();
+        levelsModal.classList.add('show');
+      });
+      document.getElementById('closeLevelsBtn').addEventListener('click', () => levelsModal.classList.remove('show'));
+
+      document.getElementById('tabCuratedBtn').addEventListener('click', () => {
+        document.getElementById('tabCuratedBtn').classList.add('primary');
+        document.getElementById('tabRandomBtn').classList.remove('primary');
+        document.getElementById('curatedPane').style.display = 'block';
+        document.getElementById('randomPane').style.display = 'none';
+      });
+      document.getElementById('tabRandomBtn').addEventListener('click', () => {
+        document.getElementById('tabRandomBtn').classList.add('primary');
+        document.getElementById('tabCuratedBtn').classList.remove('primary');
+        document.getElementById('curatedPane').style.display = 'none';
+        document.getElementById('randomPane').style.display = 'block';
+      });
+
+      document.getElementById('unlockAllBtn').addEventListener('click', () => {
+        save.unlockedLevel = LEVELS.length;
+        persist();
+        renderLevelPicker();
+        showToast('Semua 30 level sudah dibuka! 🔓');
+      });
+
+      document.querySelectorAll('.rand-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const [r, c, minS, maxS, obs] = btn.dataset.rand.split(',').map(Number);
+          curLevel = generateRandomLevel(r, c, minS, maxS, obs);
+          levelsModal.classList.remove('show');
+          resetLevelState();
+        });
+      });
+
+      const winModal = document.getElementById('winModal');
+      document.getElementById('winReplayBtn').addEventListener('click', () => {
+        winModal.classList.remove('show');
+        if (curLevel.isRandom) {
+          curLevel.pieces.forEach(p => { p.placed = null; });
+          resetLevelState();
+        } else {
+          loadCurated(curLevelIdx);
+        }
+      });
+      document.getElementById('winPickBtn').addEventListener('click', () => {
+        winModal.classList.remove('show');
+        renderLevelPicker();
+        levelsModal.classList.add('show');
+      });
+      document.getElementById('winNextBtn').addEventListener('click', () => {
+        winModal.classList.remove('show');
+        if (curLevel.isRandom) {
+          curLevel = generateRandomLevel(curLevel.rows, curLevel.cols, 3, 5, curLevel.obstacles.size);
+          resetLevelState();
+        } else if (curLevelIdx + 1 < LEVELS.length) {
+          loadCurated(curLevelIdx + 1);
+        } else {
+          loadCurated(0);
+        }
+      });
+
+      // Responsive resize
+      window.addEventListener('resize', () => {
+        if (!curLevel) return;
+        computeCellSize();
+        renderBoard(isWon);
+      });
+
+      /* ========================
+         BOOT
+         ======================== */
+      syncPrefsUI();
+      loadCurated(curLevelIdx);
+    })();
+  </script>
+</body>
+</html>
